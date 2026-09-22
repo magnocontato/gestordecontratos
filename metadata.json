@@ -1,0 +1,5 @@
+{
+  "name": "Gestor de Contratos Comerciais",
+  "description": "Sistema completo para gestão de contratos, clientes, aditivos e documentação mensal com integração Supabase.",
+  "requestFramePermissions": []
+}

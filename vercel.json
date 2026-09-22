@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "outputDirectory": "dist",
+  "crons": [
+    {
+      "path": "/api/notifications/check-now",
+      "schedule": "0 0 */3 * *"
+    }
+  ]
+}

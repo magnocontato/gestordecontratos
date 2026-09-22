@@ -123,7 +123,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onNavigateToConfirm }) => 
               </button>
               <div className="text-center">
                 <p className="text-slate-500 text-xs font-medium">
-                  Esqueceu sua senha? <button className="text-blue-500 font-black hover:underline">Recuperar</button>
+                  Recupere seu acesso. <button className="text-blue-500 font-black hover:underline">Recuperar</button>
                 </p>
               </div>
             </div>

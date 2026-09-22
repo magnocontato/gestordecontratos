@@ -206,7 +206,22 @@ export const BMMInvoicing: React.FC<BMMInvoicingProps> = ({ hasPermission, check
           <h2 className="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-3">
             <Building2 className="text-blue-600" size={28} /> FATURAMENTO
           </h2>
-          <p className="text-gray-500 font-medium">Gestão de BMMs em Faturamento</p>
+          <p className="text-[#2c3637] font-medium">Gestão de BMMs em Faturamento</p>
+        </div>
+      </div>
+
+      {/* Informativo de Regras de Faturamento */}
+      <div className="bg-indigo-50 border border-indigo-100 p-6 rounded-[2rem] flex items-start gap-4 shadow-sm animate-in slide-in-from-top-4 duration-700">
+        <div className="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-indigo-100">
+          <FileText size={20} />
+        </div>
+        <div className="space-y-1">
+          <h4 className="text-sm font-black text-indigo-900 uppercase tracking-tight">Regras de Ação: Confirmar Envio de NF</h4>
+          <p className="text-indigo-800/80 text-xs font-medium leading-relaxed">
+            Esta ação altera o status do BMM para <span className="font-bold text-indigo-700">"NF ENVIADA"</span>. 
+            Para ser habilitada, o sistema valida se o BMM possui pelo menos uma Nota Fiscal cadastrada com o status <span className="font-bold text-indigo-700">"Ativa"</span>.
+            Após a confirmação, o sistema dispara automaticamente a notificação por e-mail para o destinatário configurado no contrato.
+          </p>
         </div>
       </div>
 
@@ -372,7 +387,11 @@ export const BMMInvoicing: React.FC<BMMInvoicingProps> = ({ hasPermission, check
                                 !hasPermission('FATURAMENTO_STATUS_CHANGE') ||
                                 !(b.nota_fiscal && b.nota_fiscal.some((nf: any) => nf.status === 'Ativa'))
                               }
-                              title="Confirmar Envio de NF"
+                              title={
+                                !(b.nota_fiscal && b.nota_fiscal.some((nf: any) => nf.status === 'Ativa'))
+                                  ? "Necessário Nota Fiscal com status Ativa para confirmar envio"
+                                  : "Confirmar Envio de NF: Altera status para 'NF ENVIADA' e notifica cliente"
+                              }
                               className={`p-2 rounded-xl transition-all inline-flex ${
                                 b.status === 'EM FATURAMENTO' && 
                                 hasPermission('FATURAMENTO_STATUS_CHANGE') &&
@@ -397,8 +416,8 @@ export const BMMInvoicing: React.FC<BMMInvoicingProps> = ({ hasPermission, check
                               }
                               title={
                                 !(b.nota_fiscal && b.nota_fiscal.some((nf: any) => nf.status === 'PAGA'))
-                                  ? "Necessário Nota Fiscal com status PAGA"
-                                  : "Confirmar Pagamento"
+                                  ? "Necessário Nota Fiscal com status PAGA para confirmar pagamento"
+                                  : "Confirmar Pagamento: Altera status para 'NF PAGA'"
                               }
                               className={`p-2 rounded-xl transition-all inline-flex ${
                                 (b.status === 'NF ENVIADA' || b.status === 'EM FATURAMENTO') && 

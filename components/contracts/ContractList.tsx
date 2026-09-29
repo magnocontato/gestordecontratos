@@ -47,10 +47,10 @@ export const ContractList: React.FC<ContractListProps> = ({
 
   const fetchContracts = async () => {
     setLoading(true);
-    // Busca ampliada para incluir itens, aditivos e anexos para verificações de segurança e cálculos
+    // Busca ampliada para incluir itens, aditivos, anexos e BMMs para cálculos
     let query = supabase
       .from('contracts')
-      .select('*, clients(*), projects(id, valor_total), addendums(id, valor_aditivo, tipo_aditivo, nova_vigencia, data_rescisao, data_aditivo, created_at), attachments(id)');
+      .select('*, clients(*), projects(id, valor_total), addendums(id, valor_aditivo, tipo_aditivo, nova_vigencia, data_rescisao, data_aditivo, created_at), attachments(id), bmm(id, bmm_itens(valor_total_item))');
     
     if (filterClientId) {
       query = query.eq('client_id', filterClientId);
@@ -127,6 +127,15 @@ export const ContractList: React.FC<ContractListProps> = ({
 
   const getUpdatedValue = (c: any) => {
     return c.projects?.reduce((acc: number, p: any) => acc + Number(p.valor_total || 0), 0) || 0;
+  };
+
+  const getSaldo = (c: any) => {
+    const updatedValue = getUpdatedValue(c);
+    const measuredValue = (c.bmm || []).reduce((acc: number, b: any) => {
+      const bmmTotal = (b.bmm_itens || []).reduce((sum: number, item: any) => sum + Number(item.valor_total_item || 0), 0) || 0;
+      return acc + bmmTotal;
+    }, 0) || 0;
+    return updatedValue - measuredValue;
   };
 
   const getDaysRemaining = (c: any) => {
@@ -267,6 +276,7 @@ export const ContractList: React.FC<ContractListProps> = ({
                   <th className="px-6 py-6">Nº Contrato</th>
                   <th className="px-6 py-6">Cliente</th>
                   <th className="px-6 py-6">Valor Atualizado</th>
+                  <th className="px-6 py-6">Saldo</th>
                   <th className="px-6 py-6 font-black text-gray-400">Data Fim</th>
                   <th className="px-6 py-6">Status</th>
                   <th className="px-6 py-6 text-right">Gestão de Registro</th>
@@ -309,6 +319,7 @@ export const ContractList: React.FC<ContractListProps> = ({
                         </div>
                       </td>
                       <td className="px-6 py-5 font-black text-gray-900">{formatCurrency(val)}</td>
+                      <td className="px-6 py-5 font-black text-blue-700">{formatCurrency(getSaldo(c))}</td>
                       <td className={`px-6 py-5 font-black ${isExpiringSoon ? 'text-red-600' : 'text-gray-900'}`}>
                         {formatLocalDate(getContractEndDate(c))}
                       </td>
@@ -364,9 +375,14 @@ export const ContractList: React.FC<ContractListProps> = ({
       
       <div className="flex items-center justify-between px-4 text-[10px] font-black uppercase text-gray-400 tracking-[0.2em]">
         <span>Total de {filteredContracts.length} contratos</span>
-        <span className="text-gray-600">
-          Total Valor Atualizado: <span className="text-[#0014D0] text-[12px]">{formatCurrency(filteredContracts.reduce((acc, c) => acc + getUpdatedValue(c), 0))}</span>
-        </span>
+        <div className="flex items-center gap-8">
+          <span className="text-gray-600">
+            Total Valor Atualizado: <span className="text-[#0014D0] text-[12px]">{formatCurrency(filteredContracts.reduce((acc, c) => acc + getUpdatedValue(c), 0))}</span>
+          </span>
+          <span className="text-gray-600">
+            Total Saldo: <span className="text-emerald-600 text-[12px]">{formatCurrency(filteredContracts.reduce((acc, c) => acc + getSaldo(c), 0))}</span>
+          </span>
+        </div>
       </div>
     </div>
   );

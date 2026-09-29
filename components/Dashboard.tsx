@@ -35,7 +35,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onViewChange, hasPermissio
 
       const { data: contracts } = await supabase
         .from('contracts')
-        .select('*, clients(razao_social), projects(valor_total), addendums(tipo_aditivo, valor_aditivo, data_rescisao, nova_vigencia)')
+        .select('*, clients(razao_social), projects(valor_total), addendums(tipo_aditivo, valor_aditivo, data_rescisao, nova_vigencia), bmm(id, bmm_itens(valor_total_item))')
         .order('created_at', { ascending: false });
 
       const { count: clientsCount } = await supabase
@@ -144,16 +144,25 @@ export const Dashboard: React.FC<DashboardProps> = ({ onViewChange, hasPermissio
                   <th className="px-6 py-4">Nº Contrato</th>
                   <th className="px-6 py-4">Cliente</th>
                   <th className="px-6 py-4 text-right">Valor</th>
+                  <th className="px-6 py-4 text-right">Saldo</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
                 {stats.recentContracts.map(c => {
                   const updatedVal = c.projects?.reduce((acc: number, p: any) => acc + Number(p.valor_total || 0), 0) || 0;
+                  const measuredValue = (c.bmm || []).reduce((acc: number, b: any) => {
+                    const bmmTotal = (b.bmm_itens || []).reduce((sum: number, item: any) => sum + Number(item.valor_total_item || 0), 0) || 0;
+                    return acc + bmmTotal;
+                  }, 0) || 0;
+                  const saldo = updatedVal - measuredValue;
+                  const formatCurrency = (val: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+                  
                   return (
                     <tr key={c.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 font-bold text-blue-600">{c.numero_contrato}</td>
                       <td className="px-6 py-4 font-medium">{c.clients?.razao_social}</td>
-                      <td className="px-6 py-4 text-right font-semibold">{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(updatedVal)}</td>
+                      <td className="px-6 py-4 text-right font-semibold">{formatCurrency(updatedVal)}</td>
+                      <td className="px-6 py-4 text-right font-black text-emerald-600">{formatCurrency(saldo)}</td>
                     </tr>
                   );
                 })}

@@ -44,6 +44,7 @@ export const ContractDetails: React.FC<ContractDetailsProps> = ({ contractId, on
   const [projects, setProjects] = useState<Project[]>([]);
   const [addendums, setAddendums] = useState<Addendum[]>([]);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [bmms, setBmms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'info' | 'projects' | 'addendums' | 'docs'>('info');
   const [showAddAddendum, setShowAddAddendum] = useState(false);
@@ -60,17 +61,19 @@ export const ContractDetails: React.FC<ContractDetailsProps> = ({ contractId, on
   const fetchContractData = async () => {
     setLoading(true);
     try {
-      const [contractRes, projectsRes, addendumsRes, attachmentsRes] = await Promise.all([
+      const [contractRes, projectsRes, addendumsRes, attachmentsRes, bmmRes] = await Promise.all([
         supabase.from('contracts').select('*, clients(*), gerente_montreal:profiles(*)').eq('id', contractId).single(),
         supabase.from('projects').select('*, monthly_docs(*)').eq('contract_id', contractId),
         supabase.from('addendums').select('*').eq('contract_id', contractId).order('data_aditivo', { ascending: false }),
-        supabase.from('attachments').select('*').eq('contract_id', contractId).order('nome_documento', { ascending: true })
+        supabase.from('attachments').select('*').eq('contract_id', contractId).order('nome_documento', { ascending: true }),
+        supabase.from('bmm').select('id, bmm_itens(valor_total_item)').eq('contract_id', contractId)
       ]);
 
       if (contractRes.data) setContract(contractRes.data);
       if (projectsRes.data) setProjects(projectsRes.data.sort((a, b) => a.item_numero - b.item_numero));
       if (addendumsRes.data) setAddendums(addendumsRes.data);
       if (attachmentsRes.data) setAttachments(attachmentsRes.data);
+      if (bmmRes.data) setBmms(bmmRes.data);
     } catch (error) {
       console.error("Erro ao carregar detalhes:", error);
     } finally {
@@ -104,6 +107,12 @@ export const ContractDetails: React.FC<ContractDetailsProps> = ({ contractId, on
   // 1. Valor Atualizado: Soma dos Itens Registrados
   const originalValue = Number(contract?.valor || 0);
   const updatedValue = projects.reduce((acc, curr) => acc + Number(curr.valor_total || 0), 0);
+
+  const measuredValue = bmms.reduce((acc, b) => {
+    const bmmTotal = (b.bmm_itens || []).reduce((sum: number, item: any) => sum + Number(item.valor_total_item || 0), 0) || 0;
+    return acc + bmmTotal;
+  }, 0);
+  const saldo = updatedValue - measuredValue;
 
   // 2. Vigência Dinâmica: Rescisão > Último Aditivo Vigência > Data Original
   const rescisaoAditivo = addendums.find(a => a.tipo_aditivo === 'RESCISÃO');
@@ -358,6 +367,10 @@ export const ContractDetails: React.FC<ContractDetailsProps> = ({ contractId, on
               <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl">
                 <span className="text-xs font-bold text-emerald-700 uppercase">Valor Atualizado</span>
                 <span className="font-black text-emerald-900 text-lg">{formatCurrency(updatedValue)}</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-blue-50 rounded-xl">
+                <span className="text-xs font-bold text-blue-700 uppercase">Saldo Contratual</span>
+                <span className="font-black text-blue-900 text-lg">{formatCurrency(saldo)}</span>
               </div>
               <div className="flex items-center justify-between px-2 text-[10px] font-black uppercase text-gray-400">
                 <span>Valor Base Original:</span>

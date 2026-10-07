@@ -5,8 +5,9 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 5173,
-    host: true
+    port: 3000,
+    host: true,
+    hmr: false
   },
   build: {
     outDir: 'dist',

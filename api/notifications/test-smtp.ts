@@ -1,5 +1,8 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+
 import nodemailer from 'nodemailer';
+import type { TransportOptions } from 'nodemailer';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+//import nodemailer from 'nodemailer';
 
 export default async function handler(
   req: VercelRequest,
@@ -56,24 +59,19 @@ export default async function handler(
     // 3. Criar o transporte SMTP
     etapa = 'criação do transporte SMTP';
 
-    transporter = nodemailer.createTransport({
-      host,
-      port: smtpPort,
-      secure: smtpPort === 465,
-
-      // Força a utilização de IPv4
-      family: 4,
-
-      auth: {
-        user,
-        pass
-      },
-
-      // Limites de tempo para comunicação SMTP
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 20000
-    });
+	transporter = nodemailer.createTransport({
+	  host: String(host),
+	  port: smtpPort,
+	  secure: smtpPort === 465,
+	  family: 4,
+	  auth: {
+		user: String(user),
+		pass: String(pass)
+	  },
+	  connectionTimeout: 10000,
+	  greetingTimeout: 10000,
+	  socketTimeout: 20000
+	} as TransportOptions);
 
     // 4. Verificar conexão e autenticação
     etapa = 'verificação da conexão SMTP';
@@ -161,4 +159,3 @@ export default async function handler(
     }
   }
 }
-

@@ -166,6 +166,7 @@ export interface BMM {
   numero_sequencial: number;
   status?: 'EM ABERTO' | 'EM FATURAMENTO' | 'NF ENVIADA' | 'NF PAGA';
   data_vencimento_nf?: string;
+  ordem_servico?: string;
   irpj?: number;
   csll?: number;
   pis_pasep?: number;

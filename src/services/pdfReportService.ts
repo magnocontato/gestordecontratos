@@ -213,16 +213,45 @@ export const generateBMMPDF = async (bmmId: string, output: 'save' | 'datauri' |
   doc.setFontSize(6);
   doc.text(fPerc(percARealiz), col3X + colW - 2, 53, { align: 'right' });
 
-  // Contratada info
+  // Preparação do texto de Ordem de Serviço (interpretando '|' como quebra de linha)
+  const rightW = 287 - leftW;
+  const rawOS = String(bmm.ordem_servico || '');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  const osLines: string[] = rawOS
+    ? rawOS.split('|').flatMap((part) => {
+        const trimmed = part.trim();
+        return trimmed ? (doc.splitTextToSize(trimmed, rightW - 4) as string[]) : [''];
+      })
+    : [];
+
+  const osStartY = 61.2;
+  const osLineHeight = 3.25;
+  const contratadaRowH = osLines.length > 0
+    ? Math.max(12, (osStartY - 55) + (osLines.length - 1) * osLineHeight + 3)
+    : 12;
+
+  // Contratada info e Ordem de Serviço
   doc.setFillColor(228, 228, 228); // #e4e4e4
-  doc.rect(5, 55, 287, 12, 'F');
-  doc.rect(5, 55, 287, 12); // Border
+  doc.rect(5, 55, leftW, contratadaRowH, 'F');
+  doc.rect(5, 55, leftW, contratadaRowH); // Border Contratada
   doc.setFontSize(6);
   doc.setFont('helvetica', 'normal');
   doc.text('CONTRATADA', 7, 58);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   doc.text('M. I. MONTREAL INFORMÁTICA S.A.', 7, 64);
+
+  // Ordem de Serviço
+  doc.rect(col1X, 55, rightW, contratadaRowH); // Border Ordem de Serviço (fundo branco)
+  doc.setFontSize(6);
+  doc.setFont('helvetica', 'normal');
+  doc.text('ORDEM DE SERVIÇO', col1X + 2, 58);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  osLines.forEach((line, idx) => {
+    doc.text(line, col1X + rightW / 2, osStartY + idx * osLineHeight, { align: 'center' });
+  });
 
   // Items Table
   const tableData = projects.map((proj: any, index: number) => {
@@ -262,7 +291,7 @@ export const generateBMMPDF = async (bmmId: string, output: 'save' | 'datauri' |
       fCurrency(vlrSaldoAntes),
       qtdMedida,
       fCurrency(vlrMedida),
-      execPos,
+      execPos.toFixed(4),
       fPerc(percExec),
       saldoPos,
       fCurrency(vlrSaldoPos)
@@ -283,7 +312,7 @@ export const generateBMMPDF = async (bmmId: string, output: 'save' | 'datauri' |
       ]
     ],
     body: tableData,
-    startY: 70,
+    startY: 55 + contratadaRowH + 3,
     theme: 'grid',
     styles: { fontSize: 5, cellPadding: 1, halign: 'center', valign: 'middle' },
     headStyles: { fillColor: [80, 80, 80], textColor: [255, 255, 255], fontStyle: 'bold' },

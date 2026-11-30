@@ -35,6 +35,7 @@ export const BMMForm: React.FC<BMMFormProps> = ({ bmmId, onBack, initialContract
   
   const [formItems, setFormItems] = useState<Record<string, { quantidade: number, valorUnitario: number }>>({});
   const [dataVencimentoNf, setDataVencimentoNf] = useState('');
+  const [ordemServico, setOrdemServico] = useState('');
   const [contractTaxes, setContractTaxes] = useState<Record<string, number>>({});
   
   useEffect(() => {
@@ -65,6 +66,7 @@ export const BMMForm: React.FC<BMMFormProps> = ({ bmmId, onBack, initialContract
         setMes(bmmData.mes_competencia);
         setAno(bmmData.ano_competencia);
         setDataVencimentoNf(bmmData.data_vencimento_nf || '');
+        setOrdemServico(bmmData.ordem_servico || '');
         
         await loadContractItems(bmmData.contract_id, ctData || undefined);
         
@@ -263,6 +265,7 @@ export const BMMForm: React.FC<BMMFormProps> = ({ bmmId, onBack, initialContract
             numero_sequencial: newSeq,
             status: 'EM ABERTO',
             data_vencimento_nf: dataVencimentoNf || null,
+            ordem_servico: ordemServico.trim() || null,
             ...calculatedTaxes
           }])
           .select()
@@ -277,6 +280,7 @@ export const BMMForm: React.FC<BMMFormProps> = ({ bmmId, onBack, initialContract
             mes_competencia: mes, 
             ano_competencia: ano,
             data_vencimento_nf: dataVencimentoNf || null,
+            ordem_servico: ordemServico.trim() || null,
             irpj: calculatedTaxes.irpj || 0,
             csll: calculatedTaxes.csll || 0,
             pis_pasep: calculatedTaxes.pis_pasep || 0,
@@ -431,6 +435,19 @@ export const BMMForm: React.FC<BMMFormProps> = ({ bmmId, onBack, initialContract
                   </div>
                 );
               })}
+            </div>
+
+            <div className="mt-6 bg-slate-50 p-6 rounded-[2rem] border border-slate-100">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">
+                Ordem de Serviço
+              </label>
+              <input
+                type="text"
+                value={ordemServico}
+                onChange={(e) => setOrdemServico(e.target.value)}
+                placeholder="Informe a Ordem de Serviço"
+                className="w-full p-4 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-gray-800"
+              />
             </div>
 
             <div className="flex flex-col md:flex-row gap-6 mt-6 items-end justify-end">
